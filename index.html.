@@ -1,0 +1,338 @@
+Your message doesn't say what kind of clothing or for whom, so rather than stall I've made some choices and built it. Swap anything that doesn't fit.
+
+**Assumptions I made:** a small direct-to-consumer apparel brand, minimal editorial aesthetic (the safest look for clothing — it makes photography the hero and ages well), single-page marketing site with product grid. Brand name "LOOM & LINE" as a placeholder.
+
+One deliberate trick: the placeholder images load from Picsum with `?grayscale`. Random color photos look incoherent next to each other; forcing them monochrome makes the grid read as an intentional lookbook until you drop in real product shots.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOOM &amp; LINE — Considered Everyday Clothing</title>
+<meta name="description" content="Well-made everyday clothing in natural fibres. Small batches, honest pricing, built to outlast the season.">
+<style>
+  :root {
+    --ink: #16161a;
+    --ink-soft: #5c5c66;
+    --paper: #faf9f7;
+    --line: #e2ded8;
+    --accent: #8a4b34;
+    --max: 1240px;
+    --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
+    --step-0: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+    --step-2: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+    --step-4: clamp(2.2rem, 1.6rem + 3.2vw, 4.4rem);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: var(--step-0)/1.6 ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--line); }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--max); margin-inline: auto; padding-inline: clamp(1.2rem, 4vw, 3rem); }
+  .eyebrow {
+    font-size: var(--step--1); text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--ink-soft);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- Header ---------- */
+  .promo {
+    background: var(--ink); color: var(--paper); text-align: center;
+    font-size: var(--step--1); letter-spacing: 0.08em; padding: 0.6rem 1rem;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; gap: 2rem; height: 68px; }
+  .logo { font-size: 1.05rem; letter-spacing: 0.22em; text-transform: uppercase; }
+  nav.main { margin-left: auto; display: flex; gap: 2rem; font-size: var(--step--1);
+             text-transform: uppercase; letter-spacing: 0.1em; }
+  nav.main a { padding: 0.4rem 0; border-bottom: 1px solid transparent; }
+  nav.main a:hover { border-color: var(--ink); }
+  .tools { display: flex; gap: 1.2rem; align-items: center; font-size: var(--step--1);
+           text-transform: uppercase; letter-spacing: 0.1em; }
+  .cart-count {
+    display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em;
+    border-radius: 99px; background: var(--ink); color: var(--paper);
+    font-size: 0.7rem; margin-left: 0.4rem;
+  }
+  .burger { display: none; background: none; border: 0; padding: 0.5rem; cursor: pointer; }
+  .burger span { display: block; width: 22px; height: 1px; background: var(--ink); margin: 5px 0; }
+
+  /* ---------- Hero ---------- */
+  .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch;
+          border-bottom: 1px solid var(--line); }
+  .hero-copy { padding: clamp(2.5rem, 7vw, 6rem) clamp(1.2rem, 4vw, 4rem);
+               display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; }
+  .hero h1 { font-size: var(--step-4); }
+  .hero p { max-width: 34ch; color: var(--ink-soft); margin: 0; }
+  .hero-img { aspect-ratio: 4/5; }
+
+  .btn {
+    display: inline-block; padding: 0.95rem 2.2rem; border: 1px solid var(--ink);
+    background: var(--ink); color: var(--paper);
+    font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.14em;
+    cursor: pointer; transition: background .2s, color .2s;
+  }
+  .btn:hover { background: transparent; color: var(--ink); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Sections ---------- */
+  section { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .head { display: flex; align-items: baseline; justify-content: space-between;
+          gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .head h2 { font-size: var(--step-2); }
+
+  .cats { display: grid; gap: 1.2rem; grid-template-columns: repeat(3, 1fr); }
+  .cat { position: relative; overflow: hidden; aspect-ratio: 3/4; }
+  .cat img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .cat:hover img { transform: scale(1.04); }
+  .cat span {
+    position: absolute; inset: auto 0 0 0; padding: 1.4rem;
+    background: linear-gradient(transparent, rgb(0 0 0 / .6)); color: #fff;
+    font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.14em;
+  }
+
+  .grid { display: grid; gap: clamp(1.2rem, 2.5vw, 2rem);
+          grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card figure { margin: 0; aspect-ratio: 4/5; overflow: hidden; position: relative; }
+  .card img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .card:hover img { transform: scale(1.04); }
+  .tag {
+    position: absolute; top: 0.8rem; left: 0.8rem; background: var(--paper);
+    padding: 0.3rem 0.7rem; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .card h3 { font-size: var(--step-0); margin-top: 1rem; }
+  .card .meta { display: flex; justify-content: space-between; gap: 1rem;
+                color: var(--ink-soft); font-size: var(--step--1); margin-top: 0.2rem; }
+  .add {
+    margin-top: 0.9rem; width: 100%; padding: 0.7rem; background: none;
+    border: 1px solid var(--line); cursor: pointer;
+    font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.12em;
+    transition: border-color .2s, background .2s;
+  }
+  .add:hover { border-color: var(--ink); background: #fff; }
+  .add[data-added="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ---------- Story ---------- */
+  .story { background: #f1eee9; }
+  .story .wrap { display: grid; grid-template-columns: 1.1fr 1fr;
+                 gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .story h2 { font-size: var(--step-2); margin-bottom: 1.2rem; }
+  .story p { color: var(--ink-soft); max-width: 46ch; }
+  .pillars { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .pillar { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .pillar strong { display: block; font-weight: 500; margin-bottom: 0.2rem; }
+  .pillar span { color: var(--ink-soft); font-size: var(--step--1); }
+
+  /* ---------- Newsletter ---------- */
+  .signup { text-align: center; border-top: 1px solid var(--line); }
+  .signup h2 { font-size: var(--step-2); margin-bottom: 0.8rem; }
+  .signup p { color: var(--ink-soft); max-width: 42ch; margin: 0 auto 2rem; }
+  form.news { display: flex; gap: 0.6rem; max-width: 440px; margin-inline: auto; flex-wrap: wrap; }
+  form.news input {
+    flex: 1 1 200px; padding: 0.95rem 1rem; border: 1px solid var(--line);
+    background: #fff; font: inherit; font-size: var(--step--1);
+  }
+  form.news input:focus { border-color: var(--ink); outline: none; }
+  .note { font-size: 0.78rem; color: var(--ink-soft); margin-top: 1rem; }
+
+  /* ---------- Footer ---------- */
+  footer { background: var(--ink); color: #cfcbc4; padding-block: 4rem 2rem; }
+  .fgrid { display: grid; gap: 2.5rem; grid-template-columns: 1.5fr repeat(3, 1fr); }
+  footer h4 { color: var(--paper); font-size: var(--step--1); font-weight: 500;
+              text-transform: uppercase; letter-spacing: 0.14em; margin: 0 0 1rem; }
+  footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem;
+              font-size: var(--step--1); }
+  footer a:hover { color: var(--paper); }
+  .legal { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #2c2c33;
+           display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+           font-size: 0.78rem; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .hero, .story .wrap { grid-template-columns: 1fr; }
+    .hero-copy { order: 2; }
+    .cats { grid-template-columns: 1fr 1fr; }
+    .fgrid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .burger { display: block; margin-left: auto; }
+    nav.main {
+      position: fixed; inset: 68px 0 auto 0; margin: 0; background: var(--paper);
+      flex-direction: column; gap: 0; padding: 1rem 1.5rem 2rem;
+      border-bottom: 1px solid var(--line); display: none;
+    }
+    nav.main[data-open="true"] { display: flex; }
+    nav.main a { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    .tools .hide-sm { display: none; }
+    .cats { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<p class="promo">Complimentary shipping on orders over $150 — 30-day returns</p>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">Loom &amp; Line</a>
+    <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main" id="nav">
+      <a href="#new">New In</a>
+      <a href="#shop">Shop</a>
+      <a href="#story">Our Story</a>
+      <a href="#journal">Journal</a>
+    </nav>
+    <div class="tools">
+      <a href="#" class="hide-sm">Search</a>
+      <a href="#" class="hide-sm">Account</a>
+      <a href="#" id="cart">Bag<span class="cart-count" id="count">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" style="padding-block:0">
+    <div class="hero-copy">
+      <p class="eyebrow">Autumn Collection</p>
+      <h1>Clothes made to<br>outlast the season.</h1>
+      <p>Natural fibres, small batches, honest pricing. We make a tight range of
+         everyday pieces and we make them properly.</p>
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+        <a class="btn" href="#shop">Shop the collection</a>
+        <a class="btn ghost" href="#story">How we make it</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="https://picsum.photos/seed/loomhero/1200/1500?grayscale" alt="Model wearing an oversized wool coat over a cream knit">
+    </div>
+  </section>
+
+  <section id="new" class="wrap">
+    <div class="head">
+      <h2>Shop by category</h2>
+      <a class="eyebrow" href="#shop">View everything →</a>
+    </div>
+    <div class="cats">
+      <a class="cat" href="#shop"><img src="https://picsum.photos/seed/loomw/800/1067?grayscale" alt="Womenswear"><span>Women</span></a>
+      <a class="cat" href="#shop"><img src="https://picsum.photos/seed/loomm/800/1067?grayscale" alt="Menswear"><span>Men</span></a>
+      <a class="cat" href="#shop"><img src="https://picsum.photos/seed/looma/800/1067?grayscale" alt="Accessories"><span>Accessories</span></a>
+    </div>
+  </section>
+
+  <section id="shop" class="wrap" style="padding-top:0">
+    <div class="head">
+      <h2>Best sellers</h2>
+      <p class="eyebrow">Free returns on all orders</p>
+    </div>
+    <div class="grid" id="products"><!-- injected by script --></div>
+  </section>
+
+  <section class="story" id="story">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Our Story</p>
+        <h2>Fewer, better, and made where we can visit.</h2>
+        <p>We started in 2019 with one linen shirt and a refusal to release a new
+           collection every six weeks. Everything is cut in a family-run factory in
+           Porto, from mills we can name. When a piece wears out, send it back and
+           we'll repair it.</p>
+        <div class="pillars">
+          <div class="pillar"><strong>Natural fibres only</strong><span>Organic cotton, European linen, responsible wool.</span></div>
+          <div class="pillar"><strong>Transparent pricing</strong><span>We publish the cost of every garment we make.</span></div>
+          <div class="pillar"><strong>Free repairs, forever</strong><span>Mending is included in the price you paid.</span></div>
+        </div>
+      </div>
+      <div style="aspect-ratio:1/1"><img src="https://picsum.photos/seed/loomstory/1000/1000?grayscale" alt="Tailor working at a sewing machine in the Porto atelier"></div>
+    </div>
+  </section>
+
+  <section class="signup" id="journal">
+    <div class="wrap">
+      <p class="eyebrow">Newsletter</p>
+      <h2>Ten percent off your first order</h2>
+      <p>New arrivals, restocks and the occasional note from the atelier. One email a fortnight, never more.</p>
+      <form class="news" id="news">
+        <label for="email" style="position:absolute;left:-9999px">Email address</label>
+        <input id="email" type="email" name="email" placeholder="you@email.com" required autocomplete="email">
+        <button class="btn" type="submit">Subscribe</button>
+      </form>
+      <p class="note" id="news-msg">We'll never share your address. Unsubscribe anytime.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <h4>Loom &amp; Line</h4>
+        <p style="font-size:var(--step--1);max-width:30ch;margin:0">Considered everyday clothing, cut in Porto since 2019.</p>
+      </div>
+      <div><h4>Shop</h4><ul><li><a href="#">New in</a></li><li><a href="#">Women</a></li><li><a href="#">Men</a></li><li><a href="#">Gift cards</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li><li><a href="#">Size guide</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h4>About</h4><ul><li><a href="#">Our factories</a></li><li><a href="#">Materials</a></li><li><a href="#">Repairs</a></li><li><a href="#">Careers</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2025 Loom &amp; Line Ltd.</span>
+      <span><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Cookies</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const products = [
+    { name: 'Oversized Wool Coat',    cat: 'Outerwear', price: 385, tag: 'New',       seed: 'p1' },
+    { name: 'Heavy Linen Shirt',      cat: 'Shirting',  price: 120, tag: '',          seed: 'p2' },
+    { name: 'Merino Crew Knit',       cat: 'Knitwear',  price: 165, tag: 'Restocked', seed: 'p3' },
+    { name: 'Wide-Leg Cotton Trouser',cat: 'Trousers',  price: 145, tag: '',          seed: 'p4' },
+    { name: 'Cashmere Scarf',         cat: 'Accessory', price:  95, tag: '',          seed: 'p5' },
+    { name: 'Quilted Cotton Jacket',  cat: 'Outerwear', price: 240, tag: 'Low stock', seed: 'p6' },
+    { name: 'Silk-Blend Slip Dress',  cat: 'Dresses',   price: 210, tag: '',          seed: 'p7' },
+    { name: 'Garment-Dyed Tee',       cat: 'Jersey',    price:  55, tag: '',          seed: 'p8' },
+  ];
+
+  const money = n => '$' + n.toLocaleString('en-US');
+
+  document.getElementById('products').innerHTML = products.map((p, i) => `
+    <article class="card">
+      <figure>
+        ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
+        <img src="https://picsum.photos/seed/${p.seed}/700/875?grayscale" alt="${p.name}" loading="lazy">
+      </figure>
+      <h3>${p.name}</h3>
+      <div class="meta"><span>${p.cat}</span><span>${money(p.price)}</span></div>
+      <button class="add" data-i="${i}">Add to bag</button>
+    </article>`).join('');
+
+  let bag = 0;
+  const count = document.getElementById('count');
+  document.getElementById('products').addEventListener('click', e => {
+    const btn = e.target.closest('.add');
+    if (!btn) return;
+    bag++;
+    count.textContent = bag;
+    btn.dataset.added = 'true';
+    btn.textContent = 'Added 
